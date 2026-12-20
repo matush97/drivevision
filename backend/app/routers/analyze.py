@@ -18,14 +18,14 @@ async def analyze_image(
     if file.content_type not in ALLOWED_TYPES:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail=f"Nepodporovany typ suboru: {file.content_type}",
+            detail=f"Unsupported media type: {file.content_type}",
         )
 
     data = await file.read()
     if len(data) > settings.max_upload_mb * 1024 * 1024:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail=f"Subor je vacsi ako {settings.max_upload_mb} MB",
+            detail=f"The file is larger than {settings.max_upload_mb} MB",
         )
 
-    return service.anaBasilyze(data, file.filename or "upload")
+    return service.analyze(data, file.filename or "upload")
