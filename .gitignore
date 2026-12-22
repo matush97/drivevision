@@ -1,0 +1,35 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Vahy modelov
+backend/app/ml/**
+!backend/app/ml/README.md
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+*.h5
+*.weights
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Backend
+backend/scripts/test_dataset
