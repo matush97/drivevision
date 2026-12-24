@@ -17,6 +17,7 @@ dist/
 # Vahy modelov
 backend/app/ml/**
 !backend/app/ml/README.md
+!backend/app/ml/class_index_steering_wheel_6_v2.json
 *.pt
 *.pth
 *.onnx
