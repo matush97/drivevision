@@ -11,10 +11,11 @@ from app.schemas.analysis import AnalysisResult, BoundingBox, Detection
 
 
 class InferenceService:
-    model_name = "mobilenetv2"
 
     def __init__(self) -> None:
         self.models_dir = get_settings().models_dir
+        self.model_name = get_settings().model_name
+        self.model_version = get_settings().model_version
         # TODO: nacitat vahy modelu z self.models_dir
 
     def analyze(self, image_bytes: bytes, filename: str) -> AnalysisResult:
@@ -24,6 +25,7 @@ class InferenceService:
             label="",
             confidence=0.0,
             model=self.model_name,
+            model_version=self.model_version,
             detections=[],
             inference_ms=0.0,
             probabilities=[],

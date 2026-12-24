@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     app_name: str = "DriveVision API"
     cors_origins: list[str] = ["http://localhost:5173"]
     models_dir: Path = BASE_DIR / "ml"
+    model_name: str = "steering_wheel"
+    model_version: str = "01"
+    task: str = "classification"
     max_upload_mb: int = 10
 
 

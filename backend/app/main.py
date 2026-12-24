@@ -6,7 +6,7 @@ from app.routers import analyze
 from app.schemas.analysis import HealthResponse
 
 settings = get_settings()
-
+print("see", settings)
 app = FastAPI(title=settings.app_name)
 
 app.add_middleware(

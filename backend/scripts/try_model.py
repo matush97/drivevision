@@ -16,8 +16,8 @@ from helper.function import custom_decode_prediction
 # constants (paths are relative to the folder with this script)
 BASE_DIR = Path(__file__).resolve().parent
 ML_DIR = BASE_DIR.parent / "app" / "ml"
-model_name = "mobileNet_steering_wheel_6_v2"
-class_model_name = "class_index_steering_wheel_6_v2"
+model_name = "steering_wheel_01"
+class_model_name = "steering_wheel_01_classes"
 
 model_path = ML_DIR / f"{model_name}.keras"
 class_path = ML_DIR / f"{class_model_name}.json"
@@ -27,7 +27,7 @@ img_path = BASE_DIR / "test_dataset" / "image2.jpg"
 # compile=False: only inference is needed
 network_loaded = load_model(model_path, compile=False)
 
-# Upload picture using opencv
+# Upload picture using OpenCV
 image_show = cv2.imread(str(img_path))
 if image_show is None:
     raise FileNotFoundError(f"Obrazok sa nepodarilo nacitat: {img_path}")

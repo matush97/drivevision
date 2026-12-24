@@ -22,7 +22,7 @@ class Probability(BaseModel):
 class AnalysisResult(BaseModel):
     label: str  # for example "one_hand_hold"
     confidence: float = Field(..., ge=0.0, le=1.0)
-    model: str  # "mobilenetv2" | "yolov8"
+    model: str  # for example "steering_wheel"
     model_version: str
     detections: list[Detection] = Field(default_factory=list)  # empty in classification
     inference_ms: float = Field(
