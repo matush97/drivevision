@@ -12,7 +12,8 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_prefix="DRIVEVISION_",
-        env_file=".env",
+        # absolutna cesta k backend/.env - nezavisi od priecinka, odkial sa app spusta
+        env_file=BASE_DIR.parent / ".env",
         extra="ignore",
     )
 
