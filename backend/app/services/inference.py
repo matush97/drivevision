@@ -11,30 +11,22 @@ from app.schemas.analysis import AnalysisResult, BoundingBox, Detection
 
 
 class InferenceService:
-    model_name = "mock-v0"
+    model_name = "mobilenetv2"
 
     def __init__(self) -> None:
         self.models_dir = get_settings().models_dir
         # TODO: nacitat vahy modelu z self.models_dir
 
     def analyze(self, image_bytes: bytes, filename: str) -> AnalysisResult:
-        detections = [
-            Detection(
-                label="car",
-                confidence=0.92,
-                bbox=BoundingBox(x=120, y=80, width=200, height=140),
-            ),
-            Detection(
-                label="traffic_sign",
-                confidence=0.81,
-                bbox=BoundingBox(x=420, y=40, width=48, height=48),
-            ),
-        ]
+        # TODO: load model
+
         return AnalysisResult(
-            filename=filename,
-            detections=detections,
+            label="",
+            confidence=0.0,
             model=self.model_name,
-            mock=True,
+            detections=[],
+            inference_ms=0.0,
+            probabilities=[],
         )
 
 
