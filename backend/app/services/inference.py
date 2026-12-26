@@ -1,15 +1,16 @@
-"""Inferencna sluzba: z bajtov obrazka urobi klasifikaciu (AnalysisResult).
+"""Inference service: turns raw image bytes into a classification (AnalysisResult).
 
-Zodpovednost (servisna vrstva - router o ML nic nevie):
-  1. __init__   - RAZ nacita model (.keras) a zoznam tried (_classes.json)
-                  podla nazvu a verzie z configu; overi, ze k sebe sedia.
-  2. _preprocess - bajty -> RGB 224x224 (NEAREST) -> [-1, 1] -> davka (1, 224, 224, 3).
-                  Musi byt IDENTICKE s predspracovanim pri treningu.
-  3. analyze    - predikcia modelu, meranie inference_ms, vyber vitaznej triedy
-                  a zostavenie odpovede vratane pravdepodobnosti vsetkych tried.
+Responsibilities (service layer - the router knows nothing about ML):
+  1. __init__    - loads the model (.keras) and the class list (_classes.json)
+                   ONCE, based on the name and version from config; verifies
+                   that they match each other.
+  2. _preprocess - bytes -> RGB 224x224 (NEAREST) -> [-1, 1] -> batch (1, 224, 224, 3).
+                   Must be IDENTICAL to the preprocessing used during training.
+  3. analyze     - runs the model, measures inference_ms, picks the winning class
+                   and builds the response including probabilities of all classes.
 
-get_inference_service() vracia jednu zdielanu instanciu (lru_cache),
-takze model sa nenacitava pri kazdom requeste.
+get_inference_service() returns a single shared instance (lru_cache),
+so the model is not reloaded on every request.
 """
 
 import io
