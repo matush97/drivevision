@@ -85,7 +85,7 @@ class InferenceService:
             for label, confidence in zip(self.classes, probs)
         ]
 
-    def analyze(self, image_bytes: bytes, filename: str) -> AnalysisResult:
+    def analyze(self, image_bytes: bytes) -> AnalysisResult:
         image_batch = self._preprocess(image_bytes)
 
         start = time.perf_counter()

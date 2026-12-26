@@ -28,4 +28,4 @@ async def analyze_image(
             detail=f"The file is larger than {settings.max_upload_mb} MB",
         )
 
-    return service.analyze(data, file.filename or "upload")
+    return service.analyze(data)
