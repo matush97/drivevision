@@ -1,14 +1,22 @@
-"""Wrapper nad ML modelmi.
+"""Inferencna sluzba: z bajtov obrazka urobi klasifikaciu (AnalysisResult).
 
-Model a triedy sa nacitaju RAZ pri vytvoreni sluzby (__init__).
-analyze() obrazok predspracuje; predikcia je zatial TODO (krok 3d).
+Zodpovednost (servisna vrstva - router o ML nic nevie):
+  1. __init__   - RAZ nacita model (.keras) a zoznam tried (_classes.json)
+                  podla nazvu a verzie z configu; overi, ze k sebe sedia.
+  2. _preprocess - bajty -> RGB 224x224 (NEAREST) -> [-1, 1] -> davka (1, 224, 224, 3).
+                  Musi byt IDENTICKE s predspracovanim pri treningu.
+  3. analyze    - predikcia modelu, meranie inference_ms, vyber vitaznej triedy
+                  a zostavenie odpovede vratane pravdepodobnosti vsetkych tried.
+
+get_inference_service() vracia jednu zdielanu instanciu (lru_cache),
+takze model sa nenacitava pri kazdom requeste.
 """
 
 import io
 import json
+import time
 from functools import lru_cache
 from pathlib import Path
-import time
 
 import numpy as np
 from PIL import Image
@@ -71,16 +79,10 @@ class InferenceService:
         array = preprocess_input(array)
         return np.expand_dims(array, axis=0)
 
-    def _to_probabilities(self, prediction: list[float]) -> list[Probability]:
-        if len(prediction) != len(self.classes):
-            raise ValueError(
-                f"Number of predictions ({len(prediction)}) does not match the number "
-                f"of classes ("f"{len(self.classes)})",
-            )
-
+    def _to_probabilities(self, probs: np.ndarray) -> list[Probability]:
         return [
-            Probability(label=self.classes[i], confidence=float(confidence))
-            for i, confidence in enumerate(prediction)
+            Probability(label=label, confidence=float(confidence))
+            for label, confidence in zip(self.classes, probs)
         ]
 
     def analyze(self, image_bytes: bytes, filename: str) -> AnalysisResult:
@@ -88,13 +90,14 @@ class InferenceService:
 
         start = time.perf_counter()
         prediction = self.model(image_batch, training=False)
-        prediction_array = prediction.numpy()
         duration_ms = (time.perf_counter() - start) * 1000
 
-        max_index = np.argmax(prediction_array)
+        probs = prediction.numpy()[0]
+        max_index = int(np.argmax(probs))
         class_name = self.classes[max_index]
-        confidence = prediction_array[0][max_index]
-        probabilities = self._to_probabilities(prediction_array[0])
+        confidence = float(probs[max_index])
+        probabilities = self._to_probabilities(probs)
+        sorted_probabilities = sorted(probabilities, key=lambda p: p.confidence, reverse=True)
 
         return AnalysisResult(
             label=class_name,
@@ -103,7 +106,7 @@ class InferenceService:
             model_version=self.model_version,
             detections=[],
             inference_ms=duration_ms,
-            probabilities=probabilities,
+            probabilities=sorted_probabilities,
         )
 
 
