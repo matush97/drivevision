@@ -2,11 +2,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
-from app.routers import analyze
+from app.routers import analyze, model
 from app.schemas.analysis import HealthResponse
 
 settings = get_settings()
-print("see", settings)
+
 app = FastAPI(title=settings.app_name)
 
 app.add_middleware(
@@ -24,3 +24,5 @@ def health() -> HealthResponse:
 
 
 app.include_router(analyze.router)
+
+app.include_router(model.router)
