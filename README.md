@@ -1,32 +1,35 @@
 # DriveVision
 
-Monorepo pre analýzu obrázkov z jazdy.
+🌐 **English** | [Slovensky](README.sk.md)
+
+A monorepo for analyzing images from driving.
 
 ```
 drivevision/
 ├── backend/            # Python FastAPI
 │   ├── app/
-│   │   ├── main.py             # FastAPI aplikácia, CORS, /health
-│   │   ├── core/config.py      # nastavenia (pydantic-settings)
-│   │   ├── routers/analyze.py  # POST /api/analyze
-│   │   ├── services/inference.py  # wrapper nad modelmi (zatiaľ mock)
-│   │   ├── schemas/analysis.py    # Pydantic schémy
-│   │   └── ml/                 # váhy modelov (necommitujú sa)
+│   │   ├── main.py                # FastAPI app, CORS, /health
+│   │   ├── core/config.py         # settings (pydantic-settings)
+│   │   ├── routers/analyze.py     # POST /api/analyze
+│   │   ├── routers/model.py       # GET /api/model
+│   │   ├── services/inference.py  # model loading, preprocessing, prediction
+│   │   ├── schemas/               # Pydantic schemas (analysis.py, model.py)
+│   │   └── ml/                    # model weights (not committed) + class list
 │   ├── tests/
 │   └── pyproject.toml
 └── frontend/           # Vite + React + TypeScript
 ```
 
-## Požiadavky
+## Requirements
 
 - Python 3.11+
-- Node.js 20+ a npm
+- Node.js 20+ and npm
 
-## Rýchly štart (PowerShell)
+## Quick start (PowerShell)
 
-Potrebuješ **dva terminály**. Backend a frontend bežia súčasne.
+You need **two terminals**. The backend and the frontend run at the same time.
 
-**1. Prvé spustenie (len raz):** nainštaluj závislosti
+**1. First run (once only):** install dependencies
 
 ```powershell
 cd backend
@@ -36,26 +39,26 @@ cd ..\frontend
 npm install
 ```
 
-**2. Terminál 1: backend** (z koreňa repozitára)
+**2. Terminal 1: backend** (from the repository root)
 
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-**3. Terminál 2: frontend** (z koreňa repozitára)
+**3. Terminal 2: frontend** (from the repository root)
 
 ```powershell
 cd frontend
 npm run dev
 ```
 
-**4. Otvor v prehliadači** <http://localhost:5173>, vyber obrázok a klikni
-na *Analyzovať*.
+**4. Open** <http://localhost:5173> in your browser, pick an image and click
+*Analyze*.
 
-Na zastavenie stlač `Ctrl+C` v každom termináli.
+To stop, press `Ctrl+C` in each terminal.
 
-Nižšie je podrobný postup, vrátane variantu pre cmd.
+Detailed steps follow below, including a cmd variant.
 
 ## Backend
 
@@ -79,24 +82,24 @@ pip install -e ".[dev]"
 uvicorn app.main:app --reload --port 8000
 ```
 
-> Ak PowerShell zablokuje `Activate.ps1`, spusti raz
+> If PowerShell blocks `Activate.ps1`, run once:
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 - API: <http://localhost:8000>
-- Dokumentácia (Swagger): <http://localhost:8000/docs>
+- Documentation (Swagger): <http://localhost:8000/docs>
 - Health check: <http://localhost:8000/health>
 
-Testy (s aktivovaným venv):
+Tests (with the venv activated):
 
 ```powershell
 cd backend
 pytest
 ```
 
-### Konfigurácia
+### Configuration
 
-Nastavenia sa dajú prepísať env premennými s prefixom `DRIVEVISION_`
-alebo v súbore `backend/.env`, napr.:
+Settings can be overridden with environment variables prefixed with
+`DRIVEVISION_` or in the `backend/.env` file, e.g.:
 
 ```
 DRIVEVISION_MAX_UPLOAD_MB=20
@@ -105,7 +108,7 @@ DRIVEVISION_CORS_ORIGINS=["http://localhost:5173"]
 
 ## Frontend
 
-V druhom termináli:
+In a second terminal:
 
 ```powershell
 cd frontend
@@ -113,23 +116,23 @@ npm install
 npm run dev
 ```
 
-Aplikácia beží na <http://localhost:5173>. Požiadavky na `/api/*` Vite
-presmeruje na backend na `http://localhost:8000`, takže backend musí bežať.
+The app runs at <http://localhost:5173>. Vite forwards requests to `/api/*`
+to the backend at `http://localhost:8000`, so the backend must be running.
 
 ## API
 
-| Metóda | Cesta          | Popis                                                                                   |
-|--------|----------------|-----------------------------------------------------------------------------------------|
-| GET    | `/health`      | Kontrola, či server beží: `{"status": "ok"}`                                            |
-| GET    | `/api/model`   | Informácie o načítanom modeli: názov, verzia, typ úlohy a zoznam tried                  |
-| POST   | `/api/analyze` | `multipart/form-data` s poľom `file` (JPEG/PNG/WebP/BMP, max. 10 MB), klasifikácia obrázka |
+| Method | Path           | Description                                                                          |
+|--------|----------------|--------------------------------------------------------------------------------------|
+| GET    | `/health`      | Checks that the server is running: `{"status": "ok"}`                                |
+| GET    | `/api/model`   | Information about the loaded model: name, version, task type and list of classes     |
+| POST   | `/api/analyze` | `multipart/form-data` with a `file` field (JPEG/PNG/WebP/BMP, max 10 MB), image classification |
 
-Chyby `/api/analyze`: `415` nepodporovaný typ súboru, `413` príliš veľký súbor,
-`422` chýbajúce pole `file`.
+`/api/analyze` errors: `415` unsupported file type, `413` file too large,
+`422` missing `file` field.
 
-Interaktívna dokumentácia (Swagger UI): <http://localhost:8000/docs>
+Interactive documentation (Swagger UI): <http://localhost:8000/docs>
 
-### `GET /api/model`: príklad odpovede
+### `GET /api/model`: example response
 
 ```json
 {
@@ -140,7 +143,7 @@ Interaktívna dokumentácia (Swagger UI): <http://localhost:8000/docs>
 }
 ```
 
-### `POST /api/analyze`: príklad odpovede
+### `POST /api/analyze`: example response
 
 ```json
 {
@@ -158,26 +161,27 @@ Interaktívna dokumentácia (Swagger UI): <http://localhost:8000/docs>
 }
 ```
 
-- `confidence`: skóre modelu (softmax) od 0 do 1, nie kalibrovaná presnosť.
-- `inference_ms`: čas samotnej predikcie modelu (bez predspracovania obrázka).
-- `probabilities`: pravdepodobnosti všetkých tried, zoradené od najvyššej.
-- `detections`: pri klasifikácii prázdne; vyplní sa pri modeloch na detekciu objektov.
+- `confidence`: model score (softmax) from 0 to 1, not calibrated accuracy.
+- `inference_ms`: time of the model prediction only (without image preprocessing).
+- `probabilities`: probabilities of all classes, sorted from highest.
+- `detections`: empty for classification; filled by object detection models.
 
-## Váhy modelov
+## Model weights
 
-Váhy patria do `backend/app/ml/` a sú v `.gitignore`.
+Weights belong in `backend/app/ml/` and are listed in `.gitignore`.
 
 ## TODO
 
-Ďalšie kroky (v poradí podľa priority):
+Next steps (in order of priority):
 
-- [ ] **Frontend na novú odpoveď API** – `frontend/src/api.ts` a `App.tsx` stále čakajú
-  starú mock odpoveď (`filename`, `width`, `mock`, `detections` s `bbox`). Prepísať typy
-  podľa `backend/app/schemas/analysis.py` (`label`, `confidence`, `model_version`,
-  `inference_ms`, `probabilities`) a zobraziť výsledok klasifikácie.
-- [ ] **Poškodený obrázok → 4xx** – `PIL.UnidentifiedImageError` v `_preprocess` dnes
-  skončí ako 500. Zachytiť ju a vrátiť chybu klienta (400 alebo 422) + test.
-- [ ] **`async def` a blokovanie event loopu** – predikcia trvá ~3 s a počas nej server
-  nevybaví iné requesty (ani `/health`). Preskúmať `def` vs. `async def` a threadpool.
-- [ ] **Warm-up modelu pri štarte (`lifespan`)** – model sa teraz načíta až pri prvom
-  requeste (~8 s). Načítať ho pri štarte servera.
+- [ ] **Frontend for the new API response** – `frontend/src/api.ts` and `App.tsx` still
+  expect the old mock response (`filename`, `width`, `mock`, `detections` with `bbox`).
+  Rewrite the types according to `backend/app/schemas/analysis.py` (`label`, `confidence`,
+  `model_version`, `inference_ms`, `probabilities`) and display the classification result.
+- [ ] **Corrupted image → 4xx** – `PIL.UnidentifiedImageError` in `_preprocess` currently
+  ends up as a 500. Catch it and return a client error (400 or 422) + a test.
+- [ ] **`async def` and blocking the event loop** – prediction takes ~3 s and the server
+  cannot handle other requests during it (not even `/health`). Investigate `def` vs.
+  `async def` and the threadpool.
+- [ ] **Model warm-up at startup (`lifespan`)** – the model is currently loaded only on
+  the first request (~8 s). Load it when the server starts.
