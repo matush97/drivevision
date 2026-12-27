@@ -30,7 +30,7 @@ network_loaded = load_model(model_path, compile=False)
 # Upload picture using OpenCV
 image_show = cv2.imread(str(img_path))
 if image_show is None:
-    raise FileNotFoundError(f"Obrazok sa nepodarilo nacitat: {img_path}")
+    raise FileNotFoundError(f"Could not load the image: {img_path}")
 
 # Image preprocessing
 img = image.load_img(img_path, target_size=(224, 224))

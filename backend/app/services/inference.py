@@ -34,7 +34,7 @@ class InferenceService:
         self.model_name = settings.model_name
         self.model_version = settings.model_version
 
-        # File Naming Convention: {nazov}_{verzia}.keras a {nazov}_{verzia}_classes.json
+        # File naming convention: {name}_{version}.keras and {name}_{version}_classes.json
         file_stem = f"{self.model_name}_{self.model_version}"
         model_path = settings.models_dir / f"{file_stem}.keras"
         classes_path = settings.models_dir / f"{file_stem}_classes.json"
@@ -55,7 +55,7 @@ class InferenceService:
     def _load_model(path: Path):
         if not path.exists():
             raise FileNotFoundError(f"Model not found: {path}")
-        # compile=False: na inferenciu netreba optimizer ani loss
+        # compile=False: inference needs neither the optimizer nor the loss
         return load_model(path, compile=False)
 
     @staticmethod

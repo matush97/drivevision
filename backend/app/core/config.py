@@ -7,12 +7,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    """Konfiguracia aplikacie. Hodnoty sa daju prepisat cez env premenne
-    s prefixom DRIVEVISION_ alebo v subore backend/.env."""
+    """Application settings. Values can be overridden with environment variables
+    prefixed with DRIVEVISION_ or in the backend/.env file."""
 
     model_config = SettingsConfigDict(
         env_prefix="DRIVEVISION_",
-        # absolutna cesta k backend/.env - nezavisi od priecinka, odkial sa app spusta
+        # absolute path to backend/.env - independent of the folder the app is started from
         env_file=BASE_DIR.parent / ".env",
         extra="ignore",
     )

@@ -74,7 +74,7 @@ def test_analyze_bad_content_type():
 def test_analyze_wrong_length():
     app.dependency_overrides[get_settings] = lambda: Settings(max_upload_mb=1)
     try:
-        too_large = b"x" * (1024 * 1024 + 1)  # 1 MB + 1 bajt
+        too_large = b"x" * (1024 * 1024 + 1)  # 1 MB + 1 byte
         response = client.post(
             "/api/analyze",
             files={"file": ("image1.jpg", too_large, "image/jpeg")},
