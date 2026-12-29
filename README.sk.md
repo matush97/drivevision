@@ -18,6 +18,13 @@ drivevision/
 │   ├── tests/
 │   └── pyproject.toml
 └── frontend/           # Vite + React + TypeScript
+    └── src/
+        ├── main.tsx                   # vstupný bod, QueryClientProvider
+        ├── App.tsx                    # UI: formulár, výsledok, náhľad
+        ├── types/analyze.ts           # TS typy odpovede API (zrkadlo Pydantic schém)
+        ├── services/client.ts         # obal nad fetch: URL, JSON/FormData, chyby
+        ├── services/analyze.service.ts  # POST /api/analyze (FormData s poľom "file")
+        └── hooks/useAnalyze.ts        # TanStack Query useMutation pre analýzu
 ```
 
 ## Požiadavky
@@ -119,6 +126,22 @@ npm run dev
 Aplikácia beží na <http://localhost:5173>. Požiadavky na `/api/*` Vite
 presmeruje na backend na `http://localhost:8000`, takže backend musí bežať.
 
+### Ako prebieha request
+
+```
+App.tsx ──mutate(file)──> hooks/useAnalyze.ts (useMutation)
+        ──> services/analyze.service.ts (FormData, pole "file")
+        ──> services/client.ts (fetch, chyba -> "detail" z FastAPI)
+        ──> Vite proxy /api ──> FastAPI :8000
+```
+
+- Serverový stav (výsledok, chyba, načítavanie) spravuje **TanStack Query**
+  (`analyze.data`, `analyze.error`, `analyze.isPending`); `useState` je len pre
+  stav UI (vybraný súbor, náhľad).
+- URL API je predvolene relatívna (ide cez Vite proxy). Na volanie API na inom
+  serveri nastavte `VITE_API_URL` vo `frontend/.env`, napr.
+  `VITE_API_URL=http://localhost:8000` (backend musí ten origin povoliť v CORS).
+
 ## API
 
 | Metóda | Cesta          | Popis                                                                                   |
@@ -174,13 +197,16 @@ Váhy patria do `backend/app/ml/` a sú v `.gitignore`.
 
 Ďalšie kroky (v poradí podľa priority):
 
-- [ ] **Frontend na novú odpoveď API** – `frontend/src/api.ts` a `App.tsx` stále čakajú
-  starú mock odpoveď (`filename`, `width`, `mock`, `detections` s `bbox`). Prepísať typy
-  podľa `backend/app/schemas/analysis.py` (`label`, `confidence`, `model_version`,
-  `inference_ms`, `probabilities`) a zobraziť výsledok klasifikácie.
 - [ ] **Poškodený obrázok → 4xx** – `PIL.UnidentifiedImageError` v `_preprocess` dnes
   skončí ako 500. Zachytiť ju a vrátiť chybu klienta (400 alebo 422) + test.
 - [ ] **`async def` a blokovanie event loopu** – predikcia trvá ~3 s a počas nej server
   nevybaví iné requesty (ani `/health`). Preskúmať `def` vs. `async def` a threadpool.
 - [ ] **Warm-up modelu pri štarte (`lifespan`)** – model sa teraz načíta až pri prvom
   requeste (~8 s). Načítať ho pri štarte servera.
+- [ ] **Generovanie TypeScript typov z OpenAPI** – schémy odpovedí sú teraz dvakrát
+  (Pydantic v `backend/app/schemas/` a TS vo `frontend/src/types/`) a treba ich ručne
+  udržiavať zhodné. Generovať TS typy z `/openapi.json`, ktorý vytvára FastAPI
+  (napr. nástrojom `openapi-typescript`), aby sa frontend nerozišiel s backendom.
+- [ ] **Informácie o modeli v UI** – zavolať `GET /api/model` cez `useQuery`
+  (nový `services/model.service.ts` + `hooks/useModel.ts`) a zobraziť názov modelu,
+  verziu a triedy.

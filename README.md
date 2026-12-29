@@ -18,6 +18,13 @@ drivevision/
 │   ├── tests/
 │   └── pyproject.toml
 └── frontend/           # Vite + React + TypeScript
+    └── src/
+        ├── main.tsx                   # entry point, QueryClientProvider
+        ├── App.tsx                    # UI: upload form, result, preview
+        ├── types/analyze.ts           # TS types of the API response (mirror of Pydantic schemas)
+        ├── services/client.ts         # fetch wrapper: base URL, JSON/FormData, errors
+        ├── services/analyze.service.ts  # POST /api/analyze (FormData with "file")
+        └── hooks/useAnalyze.ts        # TanStack Query useMutation for the analysis
 ```
 
 ## Requirements
@@ -119,6 +126,22 @@ npm run dev
 The app runs at <http://localhost:5173>. Vite forwards requests to `/api/*`
 to the backend at `http://localhost:8000`, so the backend must be running.
 
+### How a request flows
+
+```
+App.tsx ──mutate(file)──> hooks/useAnalyze.ts (useMutation)
+        ──> services/analyze.service.ts (FormData, field "file")
+        ──> services/client.ts (fetch, error -> FastAPI "detail")
+        ──> Vite proxy /api ──> FastAPI :8000
+```
+
+- Server state (result, error, loading) is managed by **TanStack Query**
+  (`analyze.data`, `analyze.error`, `analyze.isPending`); `useState` is used only
+  for UI state (selected file, preview).
+- The API URL is relative by default (goes through the Vite proxy). To call an API
+  on another host, set `VITE_API_URL` in `frontend/.env`, e.g.
+  `VITE_API_URL=http://localhost:8000` (the backend must then allow that origin in CORS).
+
 ## API
 
 | Method | Path           | Description                                                                          |
@@ -174,10 +197,6 @@ Weights belong in `backend/app/ml/` and are listed in `.gitignore`.
 
 Next steps (in order of priority):
 
-- [ ] **Frontend for the new API response** – `frontend/src/api.ts` and `App.tsx` still
-  expect the old mock response (`filename`, `width`, `mock`, `detections` with `bbox`).
-  Rewrite the types according to `backend/app/schemas/analysis.py` (`label`, `confidence`,
-  `model_version`, `inference_ms`, `probabilities`) and display the classification result.
 - [ ] **Corrupted image → 4xx** – `PIL.UnidentifiedImageError` in `_preprocess` currently
   ends up as a 500. Catch it and return a client error (400 or 422) + a test.
 - [ ] **`async def` and blocking the event loop** – prediction takes ~3 s and the server
@@ -185,3 +204,10 @@ Next steps (in order of priority):
   `async def` and the threadpool.
 - [ ] **Model warm-up at startup (`lifespan`)** – the model is currently loaded only on
   the first request (~8 s). Load it when the server starts.
+- [ ] **Generate TypeScript types from OpenAPI** – the response schemas currently exist
+  twice (Pydantic in `backend/app/schemas/` and TS in `frontend/src/types/`) and must be
+  kept in sync by hand. Generate the TS types from FastAPI's `/openapi.json`
+  (e.g. with `openapi-typescript`) so the frontend cannot drift from the backend.
+- [ ] **Show model info in the UI** – call `GET /api/model` with `useQuery`
+  (new `services/model.service.ts` + `hooks/useModel.ts`) and display the model name,
+  version and classes.

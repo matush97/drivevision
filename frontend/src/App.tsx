@@ -1,12 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { analyzeImage, type AnalysisResult } from "./api.ts";
+import { useAnalyze } from "./hooks/useAnalyze.ts";
+
+const percent = (value: number) => `${(value * 100).toFixed(1)} %`;
 
 export default function App() {
+  // UI state: stays in useState
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+
+  // Request state (data, error, isPending): managed by TanStack Query
+  const analyze = useAnalyze();
 
   useEffect(() => {
     if (!file) {
@@ -18,20 +21,13 @@ export default function App() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  async function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!file) return;
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    try {
-      setResult(await analyzeImage(file));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
+    analyze.mutate(file);
   }
+
+  const result = analyze.data;
 
   return (
     <main className="container">
@@ -43,49 +39,45 @@ export default function App() {
           accept="image/*"
           onChange={(e) => {
             setFile(e.target.files?.[0] ?? null);
-            setResult(null);
-            setError(null);
+            analyze.reset(); // clear the previous result and error
           }}
         />
-        <button type="submit" disabled={!file || loading}>
-          {loading ? "Analyzujem…" : "Analyzovať"}
+        <button type="submit" disabled={!file || analyze.isPending}>
+          {analyze.isPending ? "Analyzujem…" : "Analyzovať"}
         </button>
       </form>
 
-      {preview && <img src={preview} alt="Náhľad" className="preview" />}
-
-      {error && <p className="error">Chyba: {error}</p>}
+      {analyze.error && <p className="error">Chyba: {analyze.error.message}</p>}
 
       {result && (
         <section>
           <h2>
-            Výsledok {result.mock && <small>(mock)</small>}
+            Výsledok: <code>{result.label}</code> ({percent(result.confidence)})
           </h2>
           <p>
-            Model: <code>{result.model}</code>
+            Model: <code>{result.model}</code> v{result.model_version} · predikcia{" "}
+            {result.inference_ms.toFixed(0)} ms
           </p>
           <table>
             <thead>
               <tr>
-                <th>Objekt</th>
-                <th>Istota</th>
-                <th>Box (x, y, š, v)</th>
+                <th>Trieda</th>
+                <th>Pravdepodobnosť</th>
               </tr>
             </thead>
             <tbody>
-              {result.detections.map((d, i) => (
-                <tr key={i}>
-                  <td>{d.label}</td>
-                  <td>{(d.confidence * 100).toFixed(1)} %</td>
-                  <td>
-                    {d.bbox.x}, {d.bbox.y}, {d.bbox.width}, {d.bbox.height}
-                  </td>
+              {result.probabilities.map((p) => (
+                <tr key={p.label}>
+                  <td>{p.label}</td>
+                  <td>{percent(p.confidence)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </section>
       )}
+
+      {preview && <img src={preview} alt="Náhľad" className="preview" />}
     </main>
   );
 }
