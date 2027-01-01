@@ -55,8 +55,8 @@ export default function App() {
             Výsledok: <code>{result.label}</code> ({percent(result.confidence)})
           </h2>
           <p>
-            Model: <code>{result.model}</code> v{result.model_version} · predikcia{" "}
-            {result.inference_ms.toFixed(0)} ms
+            Model: <code>{result.model}</code> v{result.model_version} ·
+            predikcia {result.inference_ms.toFixed(0)} ms
           </p>
           <table>
             <thead>
