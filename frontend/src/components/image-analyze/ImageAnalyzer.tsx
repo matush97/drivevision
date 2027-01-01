@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useAnalyze } from "../../hooks/useAnalyze";
 import AnalysisResultView from "./AnalysisResultView";
+import ImageDropzone from "./ImageDropzone";
 
 export default function ImageAnalyzer() {
   // UI state: stays in useState
@@ -36,31 +37,23 @@ export default function ImageAnalyzer() {
           Image
         </h2>
 
-        <div className="relative mb-4 grid h-[28rem] place-items-center overflow-hidden rounded-xl border border-dashed border-slate-700 bg-slate-950 sm:h-[32rem]">
-          {preview ? (
-            <img
-              src={preview}
-              alt="Preview"
-              className="absolute inset-0 size-full object-contain"
-            />
-          ) : (
-            <p className="text-sm text-slate-500">No image selected</p>
-          )}
-        </div>
+        <ImageDropzone
+          preview={preview}
+          onFileSelect={(selected) => {
+            setFile(selected);
+            analyze.reset(); // clear the previous result and error
+          }}
+        />
 
         <form
           onSubmit={handleSubmit}
           className="flex flex-wrap items-center gap-3"
         >
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => {
-              setFile(e.target.files?.[0] ?? null);
-              analyze.reset(); // clear the previous result and error
-            }}
-            className="min-w-0 flex-1 text-sm text-slate-400 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-800 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-200 hover:file:bg-slate-700"
-          />
+          <p className="min-w-0 flex-1 truncate text-sm text-slate-400">
+            {file
+              ? `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB`
+              : "No image selected"}
+          </p>
           <button
             type="submit"
             disabled={!file || analyze.isPending}
@@ -93,7 +86,7 @@ export default function ImageAnalyzer() {
 
         {!result && !analyze.error && !analyze.isPending && (
           <p className="text-sm text-slate-500">
-            Select an image and click <strong>Analyze</strong> to see the
+            Drop an image and click <strong>Analyze</strong> to see the
             prediction.
           </p>
         )}
