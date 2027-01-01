@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useAnalyze } from "../hooks/useAnalyze";
-import PredictionTable from "./PredictionTable";
+import { useAnalyze } from "../../hooks/useAnalyze";
+import AnalysisResultView from "./AnalysisResultView";
 
 export default function ImageAnalyzer() {
   // UI state: stays in useState
@@ -45,7 +45,7 @@ export default function ImageAnalyzer() {
 
       {analyze.error && <p className="error">Error: {analyze.error.message}</p>}
 
-      {result && <PredictionTable result={result} />}
+      {result && <AnalysisResultView result={result} />}
 
       {preview && <img src={preview} alt="Preview" className="preview" />}
     </>

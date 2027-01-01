@@ -207,7 +207,7 @@ Váhy patria do `backend/app/ml/` a sú v `.gitignore`.
   (Pydantic v `backend/app/schemas/` a TS vo `frontend/src/types/`) a treba ich ručne
   udržiavať zhodné. Generovať TS typy z `/openapi.json`, ktorý vytvára FastAPI
   (napr. nástrojom `openapi-typescript`), aby sa frontend nerozišiel s backendom.
-- [ ] **Informácie o modeli v UI** – zavolať `GET /api/model` cez `useQuery`
+- [X] **Informácie o modeli v UI** – zavolať `GET /api/model` cez `useQuery`
   (nový `services/model.service.ts` + `hooks/useModel.ts`) a zobraziť názov modelu,
   verziu a triedy.
 - [ ] **Dvojjazyčné webové UI (angličtina / slovenčina)** – presunúť texty UI z komponentov

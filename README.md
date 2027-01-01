@@ -208,7 +208,7 @@ Next steps (in order of priority):
   twice (Pydantic in `backend/app/schemas/` and TS in `frontend/src/types/`) and must be
   kept in sync by hand. Generate the TS types from FastAPI's `/openapi.json`
   (e.g. with `openapi-typescript`) so the frontend cannot drift from the backend.
-- [ ] **Show model info in the UI** – call `GET /api/model` with `useQuery`
+- [X] **Show model info in the UI** – call `GET /api/model` with `useQuery`
   (new `services/model.service.ts` + `hooks/useModel.ts`) and display the model name,
   version and classes.
 - [ ] **Bilingual web UI (English / Slovak)** – move UI texts out of the components into

@@ -1,4 +1,4 @@
-import type { AnalysisResult } from "../types/analyze";
+import type { AnalysisResult } from "../../types/analyze";
 
 const percent = (value: number) => `${(value * 100).toFixed(1)} %`;
 
