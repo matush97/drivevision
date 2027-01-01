@@ -9,9 +9,8 @@ import cv2
 import numpy as np
 import tensorflow as tf
 import tf_keras.utils as image
-from tf_keras.models import load_model
-
 from helper.function import custom_decode_prediction
+from tf_keras.models import load_model
 
 # constants (paths are relative to the folder with this script)
 BASE_DIR = Path(__file__).resolve().parent
@@ -39,7 +38,9 @@ test_image = tf.keras.applications.mobilenet_v2.preprocess_input(img_array)
 
 # Prediction and decoding
 prediction = network_loaded.predict(test_image)
-prediction_label = custom_decode_prediction(prediction, top=1, class_list_path=str(class_path))
+prediction_label = custom_decode_prediction(
+    prediction, top=1, class_list_path=str(class_path)
+)
 print(prediction_label)
 
 label = prediction_label[0][0][0]
@@ -48,7 +49,16 @@ image_info = "%s (%.2f%%)" % (label, percent)
 print("Nazov triedy a predikcia v percentach:", image_info)
 
 # Showing the picture with title and prediction in percent
-cv2.putText(image_show, image_info, (50, 150), cv2.FONT_HERSHEY_SIMPLEX, 2.5, (0, 0, 255), 4, cv2.LINE_AA)
+cv2.putText(
+    image_show,
+    image_info,
+    (50, 150),
+    cv2.FONT_HERSHEY_SIMPLEX,
+    2.5,
+    (0, 0, 255),
+    4,
+    cv2.LINE_AA,
+)
 image_show = cv2.resize(image_show, None, fx=0.3, fy=0.3)
 
 cv2.imshow("Photo", image_show)

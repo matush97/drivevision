@@ -1,8 +1,9 @@
 # Importing the libraries
 import json
 
+
 # Functions
-def custom_decode_prediction(prediction, top=1, class_list_path='mobileNet_1.json'):
+def custom_decode_prediction(prediction, top=1, class_list_path="mobileNet_1.json"):
     with open(class_list_path) as f:
         class_index = json.load(f)
 

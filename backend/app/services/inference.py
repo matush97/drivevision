@@ -98,7 +98,9 @@ class InferenceService:
         class_name = self.classes[max_index]
         confidence = float(probs[max_index])
         probabilities = self._to_probabilities(probs)
-        sorted_probabilities = sorted(probabilities, key=lambda p: p.confidence, reverse=True)
+        sorted_probabilities = sorted(
+            probabilities, key=lambda p: p.confidence, reverse=True
+        )
 
         return AnalysisResult(
             label=class_name,
