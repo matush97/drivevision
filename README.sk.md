@@ -19,12 +19,20 @@ drivevision/
 │   └── pyproject.toml
 └── frontend/           # Vite + React + TypeScript
     └── src/
-        ├── main.tsx                   # vstupný bod, QueryClientProvider
-        ├── App.tsx                    # UI: formulár, výsledok, náhľad
-        ├── types/analyze.ts           # TS typy odpovede API (zrkadlo Pydantic schém)
-        ├── services/client.ts         # obal nad fetch: URL, JSON/FormData, chyby
-        ├── services/analyze.service.ts  # POST /api/analyze (FormData s poľom "file")
-        └── hooks/useAnalyze.ts        # TanStack Query useMutation pre analýzu
+        ├── main.tsx                 # vstupný bod, QueryClientProvider
+        ├── App.tsx                  # rozloženie stránky: hlavička + analyzátor
+        ├── index.css                # import Tailwind CSS + globálne základné štýly
+        ├── components/
+        │   ├── model-info/
+        │   │   └── ModelInfoCard.tsx       # odznaky modelu v hlavičke (GET /api/model)
+        │   └── image-analyze/
+        │       ├── ImageAnalyzer.tsx       # dve karty: vstup obrázka | výsledok (stav + useAnalyze)
+        │       ├── ImageDropzone.tsx       # výber obrázka kliknutím / drag & drop s náhľadom
+        │       └── AnalysisResultView.tsx  # víťazná trieda, odznak istoty, pruhy pravdepodobností
+        ├── constants/classLabels.ts # názov triedy -> čitateľný text + ikona
+        ├── hooks/                   # TanStack Query: useAnalyze (useMutation), useModel (useQuery)
+        ├── services/                # volania API: client.ts (obal nad fetch), analyze/model.service.ts
+        └── types/                   # TS typy odpovedí API (zrkadlo Pydantic schém)
 ```
 
 ## Požiadavky
@@ -60,8 +68,8 @@ cd frontend
 npm run dev
 ```
 
-**4. Otvor v prehliadači** <http://localhost:5173>, vyber obrázok a klikni
-na *Analyzovať*.
+**4. Otvor v prehliadači** <http://localhost:5173>, pretiahni obrázok
+(alebo klikni a vyber súbor) a klikni na *Analyze*.
 
 Na zastavenie stlač `Ctrl+C` v každom termináli.
 
@@ -103,6 +111,15 @@ cd backend
 pytest
 ```
 
+Linter a formátovanie ([ruff](https://docs.astral.sh/ruff/), nastavený v `pyproject.toml`):
+
+```powershell
+cd backend
+ruff check .          # nájde problémy
+ruff check . --fix    # opraví, čo sa dá bezpečne opraviť
+ruff format .         # naformátuje kód
+```
+
 ### Konfigurácia
 
 Nastavenia sa dajú prepísať env premennými s prefixom `DRIVEVISION_`
@@ -126,13 +143,33 @@ npm run dev
 Aplikácia beží na <http://localhost:5173>. Požiadavky na `/api/*` Vite
 presmeruje na backend na `http://localhost:8000`, takže backend musí bežať.
 
+Build (kontrola typov + produkčný bundle) a formátovanie:
+
+```powershell
+npm run build              # tsc + vite build
+npx prettier --write src   # formátovanie kódu (Prettier)
+```
+
+### UI
+
+- **Hlavička** – názov aplikácie a odznaky načítaného modelu (názov + verzia,
+  typ úlohy, počet tried; po prejdení myšou sa zobrazí zoznam tried).
+- **Karta obrázka** – výber obrázka pretiahnutím alebo kliknutím, náhľad (fotky
+  na výšku aj na šírku sa zobrazia celé), názov a veľkosť súboru, tlačidlo *Analyze*.
+  Súbory, ktoré nie sú obrázok, sa odmietnu hneď; backend typ aj tak overuje.
+- **Karta výsledku** – čitateľný názov víťaznej triedy s ikonou, istota s farebným
+  odznakom (≥ 80 % vysoká, ≥ 50 % stredná, inak nízka – voľba UI, softmax skóre
+  nie je kalibrované), pruhy pravdepodobností všetkých tried a čas predikcie.
+- Štýly: **Tailwind CSS v4** (utility triedy priamo v JSX, Vite plugin
+  `@tailwindcss/vite`), tmavá téma.
+
 ### Ako prebieha request
 
 ```
-App.tsx ──mutate(file)──> hooks/useAnalyze.ts (useMutation)
-        ──> services/analyze.service.ts (FormData, pole "file")
-        ──> services/client.ts (fetch, chyba -> "detail" z FastAPI)
-        ──> Vite proxy /api ──> FastAPI :8000
+ImageAnalyzer.tsx ──mutate(file)──> hooks/useAnalyze.ts (useMutation)
+                  ──> services/analyze.service.ts (FormData, pole "file")
+                  ──> services/client.ts (fetch, chyba -> "detail" z FastAPI)
+                  ──> Vite proxy /api ──> FastAPI :8000
 ```
 
 - Serverový stav (výsledok, chyba, načítavanie) spravuje **TanStack Query**

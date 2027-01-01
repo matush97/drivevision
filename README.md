@@ -19,12 +19,20 @@ drivevision/
 │   └── pyproject.toml
 └── frontend/           # Vite + React + TypeScript
     └── src/
-        ├── main.tsx                   # entry point, QueryClientProvider
-        ├── App.tsx                    # UI: upload form, result, preview
-        ├── types/analyze.ts           # TS types of the API response (mirror of Pydantic schemas)
-        ├── services/client.ts         # fetch wrapper: base URL, JSON/FormData, errors
-        ├── services/analyze.service.ts  # POST /api/analyze (FormData with "file")
-        └── hooks/useAnalyze.ts        # TanStack Query useMutation for the analysis
+        ├── main.tsx                 # entry point, QueryClientProvider
+        ├── App.tsx                  # page layout: header + analyzer
+        ├── index.css                # Tailwind CSS import + global base styles
+        ├── components/
+        │   ├── model-info/
+        │   │   └── ModelInfoCard.tsx       # model badges in the header (GET /api/model)
+        │   └── image-analyze/
+        │       ├── ImageAnalyzer.tsx       # two cards: image input | result (state + useAnalyze)
+        │       ├── ImageDropzone.tsx       # click / drag & drop image picker with preview
+        │       └── AnalysisResultView.tsx  # winning class, confidence badge, probability bars
+        ├── constants/classLabels.ts # class name -> human-readable label + icon
+        ├── hooks/                   # TanStack Query: useAnalyze (useMutation), useModel (useQuery)
+        ├── services/                # API calls: client.ts (fetch wrapper), analyze/model.service.ts
+        └── types/                   # TS types of API responses (mirror of Pydantic schemas)
 ```
 
 ## Requirements
@@ -60,8 +68,8 @@ cd frontend
 npm run dev
 ```
 
-**4. Open** <http://localhost:5173> in your browser, pick an image and click
-*Analyze*.
+**4. Open** <http://localhost:5173> in your browser, drag & drop an image
+(or click to browse) and click *Analyze*.
 
 To stop, press `Ctrl+C` in each terminal.
 
@@ -103,6 +111,15 @@ cd backend
 pytest
 ```
 
+Lint and format ([ruff](https://docs.astral.sh/ruff/), configured in `pyproject.toml`):
+
+```powershell
+cd backend
+ruff check .          # find problems
+ruff check . --fix    # fix what can be fixed safely
+ruff format .         # format code
+```
+
 ### Configuration
 
 Settings can be overridden with environment variables prefixed with
@@ -126,13 +143,33 @@ npm run dev
 The app runs at <http://localhost:5173>. Vite forwards requests to `/api/*`
 to the backend at `http://localhost:8000`, so the backend must be running.
 
+Build (type check + production bundle) and formatting:
+
+```powershell
+npm run build              # tsc + vite build
+npx prettier --write src   # format code (Prettier)
+```
+
+### UI
+
+- **Header** – app name and badges of the loaded model (name + version, task,
+  number of classes; hover shows the class list).
+- **Image card** – drag & drop or click to pick an image, preview (portrait and
+  landscape photos are shown whole), file name + size, *Analyze* button.
+  Non-image files are rejected right away; the backend still validates the type.
+- **Result card** – human-readable winning class with an icon, confidence with a
+  colour badge (≥ 80 % high, ≥ 50 % medium, otherwise low – a UI choice, softmax
+  scores are not calibrated), probability bars for all classes and prediction time.
+- Styling: **Tailwind CSS v4** (utility classes directly in JSX, Vite plugin
+  `@tailwindcss/vite`), dark theme.
+
 ### How a request flows
 
 ```
-App.tsx ──mutate(file)──> hooks/useAnalyze.ts (useMutation)
-        ──> services/analyze.service.ts (FormData, field "file")
-        ──> services/client.ts (fetch, error -> FastAPI "detail")
-        ──> Vite proxy /api ──> FastAPI :8000
+ImageAnalyzer.tsx ──mutate(file)──> hooks/useAnalyze.ts (useMutation)
+                  ──> services/analyze.service.ts (FormData, field "file")
+                  ──> services/client.ts (fetch, error -> FastAPI "detail")
+                  ──> Vite proxy /api ──> FastAPI :8000
 ```
 
 - Server state (result, error, loading) is managed by **TanStack Query**
