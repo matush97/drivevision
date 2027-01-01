@@ -211,3 +211,7 @@ Next steps (in order of priority):
 - [ ] **Show model info in the UI** – call `GET /api/model` with `useQuery`
   (new `services/model.service.ts` + `hooks/useModel.ts`) and display the model name,
   version and classes.
+- [ ] **Bilingual web UI (English / Slovak)** – move UI texts out of the components into
+  translation files (e.g. with `react-i18next`), add a language switcher, remember the
+  choice (`localStorage`) and keep `<html lang>` in sync. Also consider human-readable
+  class names (`one_hand_hold` → "One hand on the wheel" / "Jedna ruka na volante").

@@ -210,3 +210,7 @@ Váhy patria do `backend/app/ml/` a sú v `.gitignore`.
 - [ ] **Informácie o modeli v UI** – zavolať `GET /api/model` cez `useQuery`
   (nový `services/model.service.ts` + `hooks/useModel.ts`) a zobraziť názov modelu,
   verziu a triedy.
+- [ ] **Dvojjazyčné webové UI (angličtina / slovenčina)** – presunúť texty UI z komponentov
+  do prekladových súborov (napr. knižnicou `react-i18next`), pridať prepínač jazyka,
+  zapamätať si voľbu (`localStorage`) a udržiavať `<html lang>` v súlade. Zvážiť aj
+  čitateľné názvy tried (`one_hand_hold` → "One hand on the wheel" / "Jedna ruka na volante").
